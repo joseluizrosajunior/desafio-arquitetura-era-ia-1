@@ -136,6 +136,8 @@ litellm_settings:
   # Fallback técnico (destino equivalente em outro provider) e, onde a
   # decisão de produto permite, fallback com modelo fraco. A ordem é a
   # ordem das tentativas. `extract` não tem entrada fraca (ver acima).
+
+router_settings:
   fallbacks:
     - classify: ["classify-fallback", "classify-mini"]
     - suggest: ["suggest-fallback", "suggest-mini"]
