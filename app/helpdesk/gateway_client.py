@@ -44,7 +44,11 @@ class GatewayClient(Gateway):
 
     def complete(self, capability: str, task: str, content: str,
                  max_tokens: int = 2000) -> str:
-        response = self._client.chat.completions.create(
+        # A sugestão síncrona da F2 usa o modelo large, cuja geração
+        # completa passa do teto padrão; o streaming vem na main.
+        client = (self._client.with_options(timeout=25.0)
+                  if capability == "suggest" else self._client)
+        response = client.chat.completions.create(
             model=capability,
             messages=[{"role": "user", "content": f"TASK: {task}\n{content}"}],
             max_tokens=max_tokens,
