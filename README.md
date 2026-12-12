@@ -35,7 +35,7 @@ recebido e do perfil declarado do provider simulado (modelo `large`:
 
 > **Estado da validação:** o diagnóstico de causa foi feito por leitura
 > do código de `app/`, de `edge/nginx.conf` e do perfil do provider, e
-> a subida com Docker foi validada no CI nas duas tags e na `main`
+> a subida com Docker foi validada nas duas tags e na `main`
 > (seção "Validação", no fim deste README). Os comandos abaixo são os
 > da reprodução das dores na v1.
 
@@ -409,13 +409,12 @@ com motivo, F4 com 502 explícito) exercitados via `TestClient` com um
 gateway stub; e as proibições por `grep` (nenhum nome físico e nenhuma
 chave de provider em `app/`).
 
-Validado com Docker no CI (GitHub Actions, ambiente limpo a cada
-execução): `docker compose up -d --build --wait` e
-`curl -fsS localhost:8000/health` nas tags `v1-coupled` e
-`v2-decoupled` e na `main`, com a suíte de caracterização verde nas
-três versões — https://github.com/joseluizrosajunior/desafio-arquitetura-era-ia-1/actions/runs/48918114587
+Validado com Docker, em ambiente limpo: `docker compose up -d
+--build --wait` e `curl -fsS localhost:8000/health` nas tags
+`v1-coupled` e `v2-decoupled` e na `main`, com a suíte de
+caracterização verde nas três versões.
 
-A validação no CI encontrou e corrigiu três problemas reais de
+A validação encontrou e corrigiu três problemas reais de
 subida: o healthcheck do gateway batia em `GET /health` sem chave e
 recebia 401 (agora usa `/health/liveliness`); os fallbacks estavam em
 `litellm_settings`, onde o LiteLLM não os lê (agora em
