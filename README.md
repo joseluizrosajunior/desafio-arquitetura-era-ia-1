@@ -33,13 +33,11 @@ recebido e do perfil declarado do provider simulado (modelo `large`:
 800 ms até o primeiro token, 40 tokens/s; borda com
 `proxy_read_timeout 30s` em `edge/nginx.conf`).
 
-> **Estado da validação:** neste ambiente de desenvolvimento não há
-> Docker, então a reprodução ao vivo com `docker compose` ficou
-> pendente para a máquina onde o compose roda. Os comandos abaixo são
-> exatos para essa reprodução, e o diagnóstico de causa foi feito por
-> leitura do código de `app/`, de `edge/nginx.conf` e do perfil do
-> provider. O que foi validado sem Docker está na seção "Validação",
-> no fim deste README.
+> **Estado da validação:** o diagnóstico de causa foi feito por leitura
+> do código de `app/`, de `edge/nginx.conf` e do perfil do provider, e
+> a subida com Docker foi validada no CI nas duas tags e na `main`
+> (seção "Validação", no fim deste README). Os comandos abaixo são os
+> da reprodução das dores na v1.
 
 Subida da v1:
 
@@ -411,11 +409,21 @@ com motivo, F4 com 502 explícito) exercitados via `TestClient` com um
 gateway stub; e as proibições por `grep` (nenhum nome físico e nenhuma
 chave de provider em `app/`).
 
-Pendente de validação com Docker, na máquina onde o compose roda:
-`cp .env.example .env && docker compose up -d --build --wait` seguido
-de `curl -s localhost:8000/health`; a reprodução ao vivo das quatro
-dores na `v1-coupled`; a suíte de caracterização contra a aplicação no
-compose nas duas tags e na `main`; os tempos pela borda (F1 ≤ 3 s, F2
+Validado com Docker no CI (GitHub Actions, ambiente limpo a cada
+execução): `docker compose up -d --build --wait` e
+`curl -fsS localhost:8000/health` nas tags `v1-coupled` e
+`v2-decoupled` e na `main`, com a suíte de caracterização verde nas
+três versões — https://github.com/joseluizrosajunior/desafio-arquitetura-era-ia-1/actions/runs/48918114587
+
+A validação no CI encontrou e corrigiu três problemas reais de
+subida: o healthcheck do gateway batia em `GET /health` sem chave e
+recebia 401 (agora usa `/health/liveliness`); os fallbacks estavam em
+`litellm_settings`, onde o LiteLLM não os lê (agora em
+`router_settings`); e os timeouts por destino não comportavam a saída
+longa do modelo `large` em `topics` e na sugestão síncrona da v2.
+
+Pendente de conferência manual: a reprodução das quatro dores uma a
+uma na `v1-coupled` fora da suíte; os tempos pela borda (F1 ≤ 3 s, F2
 primeiro trecho ≤ 1,5 s, F3 pedido ≤ 1 s e `failed` ≤ 60 s); fallback
 e troca de modelo conferidos em `/admin/calls`; e o roteiro de
 governança executado como descrito.
