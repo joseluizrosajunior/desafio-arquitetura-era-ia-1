@@ -45,7 +45,11 @@ class GatewayClient(Gateway):
     def complete(self, capability: str, task: str, content: str,
                  max_tokens: int = 2000) -> str:
         try:
-            response = self._client.chat.completions.create(
+            # F3 é assíncrona: o relatório pode esperar o destino large
+            # (saída longa) e ainda o fallback, sem o teto das síncronas.
+            client = (self._client.with_options(timeout=60.0)
+                      if capability == "topics" else self._client)
+            response = client.chat.completions.create(
                 model=capability,
                 messages=[{"role": "user", "content": f"TASK: {task}\n{content}"}],
                 max_tokens=max_tokens,
